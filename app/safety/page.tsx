@@ -29,7 +29,7 @@ export default function SafetyPage() {
       <p>
         Some people use random chat to scare or pressure others. Warning signs are requests for money or gift cards, asking you to move to another
         app, asking for photos or videos, or threatening to share your pictures. Never send intimate photos or video. If someone threatens you, stop
-        replying, do not pay, take a screenshot as proof, report the chat, and tell a trusted person. In India you can report cyber crime at cybercrime.gov.in or call 1930.
+        replying, do not pay, take a screenshot as proof, report the chat, and tell a trusted person. Report it to your local police or your country&apos;s cybercrime reporting service. In India you can report cyber crime at cybercrime.gov.in or call 1930, in the USA at ic3.gov, and in Australia at cyber.gov.au.
       </p>
       <h2>Offensive content</h2>
       <p>

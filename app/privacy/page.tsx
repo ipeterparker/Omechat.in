@@ -37,6 +37,14 @@ export default function PrivacyPage() {
         Omechat shows ads from third-party ad networks. These networks may use cookies or similar technology to show
         and measure ads. Please read their privacy policies for details.
       </p>
+      <p>
+        Google, as a third-party vendor, uses cookies to serve ads on this site. Google&apos;s use of advertising cookies
+        enables it and its partners to serve ads to you based on your visit to this site and other sites on the internet.
+        You can opt out of personalised advertising by visiting{' '}
+        <a href="https://adssettings.google.com" className="underline" rel="noopener noreferrer" target="_blank">Google Ads Settings</a>.
+        You can also opt out of some third-party vendors&apos; use of cookies for personalised advertising at{' '}
+        <a href="https://www.aboutads.info" className="underline" rel="noopener noreferrer" target="_blank">aboutads.info</a>.
+      </p>
       <h2>Contact</h2>
       <p>Questions? Email support@omechat.in.</p>
     </LegalPage>

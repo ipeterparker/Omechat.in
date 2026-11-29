@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: HOME_DESCRIPTION,
   keywords: KEYWORDS,
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', url: '/', siteName: SITE_NAME, title: HOME_TITLE, description: HOME_DESCRIPTION, locale: 'en_IN' },
+  openGraph: { type: 'website', url: '/', siteName: SITE_NAME, title: HOME_TITLE, description: HOME_DESCRIPTION, locale: 'en_US' },
   twitter: { card: 'summary_large_image', title: HOME_TITLE, description: HOME_DESCRIPTION },
   robots: { index: true, follow: true },
 }

@@ -6,7 +6,7 @@ import { HOME_FAQ, OMEGLE_FAQ, SITE_NAME, SITE_URL } from '@/lib/seo'
 const reasons = [
   { title: 'Free and no signup', text: 'Open the site, continue anonymously and start a random chat. No download, no account, no payment.' },
   { title: 'Text chat and video chat', text: 'Type to a stranger or turn on your camera. Switch between both from the home page.' },
-  { title: 'Same Country filter', text: 'Want to meet people from India or your own country only? Turn on Same Country and get matched locally.' },
+  { title: 'Same Country filter', text: 'Want to meet people from your own country only, such as the USA, the UK, India or Australia? Turn on Same Country. Leave it off to talk to people from all over the world.' },
   { title: 'Skip, Report and 18+ rules', text: 'Leave any chat with one tap and report anyone who breaks the rules. Only adults can use the site.' },
   { title: 'Built for phones', text: 'A clean layout that fits every screen, from a small Android phone to an iPad or a laptop.' },
   { title: 'Chat themes', text: 'Pick a Black, White or picture theme for text chat. Your choice is saved on your device.' },
@@ -89,9 +89,18 @@ export function OmegleAlternative() {
           </p>
         </Row>
 
+        <Row title="Omegle alternative worldwide">
+          <p>
+            {SITE_NAME} is made for people in every country, including the USA, the UK, Canada, Australia, India and many
+            more. Open the site in your browser, leave Same Country off to meet people from all over the world, or turn it on
+            to meet only people from your own country. You can chat in English or in any language you both understand,
+            on any phone or laptop, without installing an app.
+          </p>
+        </Row>
+
         <Row title="Omegle alternative for India">
           <p>
-            Looking for an Omegle alternative in India? Turn on the Same Country option and {SITE_NAME} matches you only with
+            Looking for an Omegle alternative in India? Turn on the Same Country option and {SITE_NAME} matches you with
             people from India. You can talk in English, Hindi or Hinglish, on any phone, without installing an app.
           </p>
         </Row>
@@ -126,6 +135,7 @@ export function OmegleAlternative() {
         <Link prefetch={false} href="/omegle-alternative" className="underline">Omegle alternative</Link>,{' '}
         <Link prefetch={false} href="/random-video-chat" className="underline">random video chat</Link>,{' '}
         <Link prefetch={false} href="/random-text-chat" className="underline">random text chat</Link>,{' '}
+        <Link prefetch={false} href="/worldwide-random-chat" className="underline">random chat worldwide</Link>,{' '}
         <Link prefetch={false} href="/india-random-chat" className="underline">random chat India</Link>.
       </p>
 
