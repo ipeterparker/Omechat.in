@@ -46,6 +46,37 @@ export function SeoLanding({ page }: { page: SeoPage }) {
         ))}
       </div>
 
+      {page.why && (
+        <>
+          <h2 className="mt-10 text-xl font-bold">{page.why.title}</h2>
+          <p className="mt-3 text-muted-foreground">{page.why.text}</p>
+        </>
+      )}
+
+      {page.table && (
+        <>
+          <h2 className="mt-10 text-xl font-bold">{page.table.title}</h2>
+          <div className="mt-3 overflow-x-auto rounded-3xl border bg-card/60">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b">
+                  {page.table.head.map((h, i) => <th key={i} scope="col" className="p-3 font-semibold">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {page.table.rows.map((r) => (
+                  <tr key={r[0]} className="border-b last:border-0">
+                    <th scope="row" className="p-3 font-medium">{r[0]}</th>
+                    <td className="p-3">{r[1]}</td>
+                    <td className="p-3 text-muted-foreground">{r[2]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
       <h2 className="mt-10 text-xl font-bold">Questions and answers</h2>
       <div className="mt-3 divide-y rounded-3xl border bg-card/60">
         {page.faq.map((f) => (
@@ -55,6 +86,18 @@ export function SeoLanding({ page }: { page: SeoPage }) {
           </details>
         ))}
       </div>
+
+      {page.cta && (
+        <Link prefetch={false} href="/chat" className="mt-8 flex h-14 items-center justify-center rounded-2xl bg-[#2563eb] text-lg font-bold text-white">
+          {page.cta}
+        </Link>
+      )}
+
+      {page.slug !== 'omegle-alternative' && (
+        <p className="mt-8 text-muted-foreground">
+          Looking for an <Link prefetch={false} href="/omegle-alternative" className="font-semibold underline">Omegle alternative</Link>? Omechat is a free random chat site where you can talk to strangers, with no signup for text chat.
+        </p>
+      )}
 
       <p className="mt-10 text-sm text-muted-foreground">
         You must be 18 or older. Read our <Link prefetch={false} href="/guidelines" className="underline">guidelines</Link>,{' '}

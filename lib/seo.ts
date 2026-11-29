@@ -12,6 +12,10 @@ export type SeoPage = {
   steps: string[]
   points: { title: string; text: string }[]
   faq: FAQ[]
+  // optional extras (used by /omegle-alternative)
+  why?: { title: string; text: string }
+  table?: { title: string; head: [string, string, string]; rows: [string, string, string][] }
+  cta?: string
 }
 
 export const HOME_TITLE = 'Omegle : Talk to Strangers! | Omechat'
@@ -125,20 +129,42 @@ export const PAGES: SeoPage[] = [
   },
   {
     slug: 'omegle-alternative',
-    title: 'Omegle Alternative: Free Random Chat Site | Omechat',
-    description: 'Looking for an Omegle alternative? Omechat gives you random text and video chat with strangers, no signup, a Same Country filter and report tools.',
-    h1: 'A simple Omegle alternative',
-    intro: 'Omegle closed in 2023, but people still want an easy way to meet strangers online. Omechat is an independent random chat site with text chat, video chat and no signup. It is not connected to Omegle.',
-    steps: ['Open Omechat. No download needed.', 'Choose Text Chat or Video Chat.', 'Tap Start and meet someone new.'],
+    title: 'Omegle Alternative: Free Random Chat | Omechat',
+    description: 'Looking for Omegle alternatives? Omechat is a free random chat site to talk to strangers. No signup for text chat, fast matching, Skip and Report. 18+.',
+    h1: 'Best Omegle Alternative in India: Omechat',
+    intro: 'Omegle closed in 2023, but people still want an easy way to talk to strangers online. Omechat is a free Omegle alternative: a random chat site where you can chat like Omegle, with no signup for text chat. It is an independent site and is not connected to Omegle.',
+    steps: ['Open Omechat in your phone or laptop browser. No download needed.', 'Choose Text Chat and tap Start.', 'Say hello to a random stranger. Tap Skip any time to meet someone new.'],
     points: [
-      { title: 'Familiar and simple', text: 'Start, chat, skip. The idea is the same, with a clean layout made for phones.' },
-      { title: 'Safety tools', text: '18+ only, a Report button and a Skip button are always there.' },
-      { title: 'Extra features', text: 'Same Country filter, chat themes, optional Google profile and friend requests.' },
+      { title: 'Free and no signup', text: 'Text chat is free and you can start without creating an account.' },
+      { title: 'Fast matching', text: 'Tap Start and you are matched with a random stranger in seconds.' },
+      { title: 'Mobile friendly', text: 'A clean layout made for phones, so it feels like an app without installing one.' },
+      { title: 'Safety tools', text: '18+ only, a Skip button and a Report option are always there.' },
+      { title: 'Same Country filter', text: 'Prefer people from your own country? Keep Same Country on, or turn it off to chat worldwide.' },
     ],
+    why: {
+      title: 'Why did Omegle shut down?',
+      text: 'Omegle shut down in November 2023. Its founder said that keeping a anonymous chat site safe had become too costly and stressful, after years of misuse and legal cases. Many people still look for a site like Omegle, which is why alternatives such as Omechat exist. Omechat is a different, independent website with its own rules, an 18+ requirement and a Report button.'.replace('a anonymous','an anonymous'),
+    },
+    table: {
+      title: 'Omechat vs Omegle',
+      head: ['', 'Omechat', 'Omegle'],
+      rows: [
+        ['Status', 'Open, working now', 'Closed since November 2023'],
+        ['Price', 'Free', 'Was free'],
+        ['Signup for text chat', 'Not needed', 'Not needed'],
+        ['Random text chat', 'Yes', 'Yes'],
+        ['Same Country filter', 'Yes', 'No'],
+        ['Age rule', '18+ only', 'Not applicable (closed)'],
+      ],
+    },
+    cta: 'Start Chatting Now',
     faq: [
-      { q: 'Is Omechat the same as Omegle?', a: 'No. Omechat is an independent site and is not affiliated with Omegle.' },
-      { q: 'Is it free like Omegle was?', a: 'Yes, Omechat is free to use.' },
-      { q: 'Do I need to register?', a: 'No. You can chat anonymously without registering.' },
+      { q: 'Why did Omegle shut down?', a: 'Omegle closed in November 2023. Its founder said that running an anonymous chat site safely had become too costly and stressful after years of misuse and legal cases.' },
+      { q: 'Is Omechat the same as Omegle?', a: 'No. Omechat is an independent site and is not affiliated with Omegle. It is simply a free Omegle alternative for random chat with strangers.' },
+      { q: 'Is Omechat free?', a: 'Yes, Omechat is free to use.' },
+      { q: 'Do I need to sign up?', a: 'No. You can use text chat anonymously without registering.' },
+      { q: 'Is Omechat safe?', a: 'It is 18+ only and has Skip and Report buttons, and you can leave any chat at once. Like on any random chat site, never share personal details such as your phone number, address, passwords or money details with a stranger.' },
+      { q: 'What are the best Omegle alternatives?', a: 'Many random chat sites exist. Omechat is a free option made for phones, with no signup for text chat, fast matching and a Same Country filter.' },
     ],
   },
   {
