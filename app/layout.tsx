@@ -52,6 +52,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6424891548430603" crossOrigin="anonymous" />
       </head>
       <body className="antialiased">
         <div className="relative z-10">{children}</div>
