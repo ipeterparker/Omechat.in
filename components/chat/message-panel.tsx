@@ -28,6 +28,19 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
   const [phase, setPhase] = useState<Phase>('idle')
   const [blockUntil, setBlockUntil] = useState<number | null>(null)
   const [agreed, setAgreed] = useState(false)
+  // Pull-down refresh stays on the "I Agree" screen; once agreed (start screen and chat) it is off, a refresh would end the chat.
+  useEffect(() => {
+    if (!agreed) return
+    const html = document.documentElement
+    const body = document.body
+    const before = [html.style.overscrollBehaviorY, body.style.overscrollBehaviorY]
+    html.style.overscrollBehaviorY = 'none'
+    body.style.overscrollBehaviorY = 'none'
+    return () => {
+      html.style.overscrollBehaviorY = before[0]
+      body.style.overscrollBehaviorY = before[1]
+    }
+  }, [agreed])
   const warn = theme ? warnColor(theme) : '#ff5a5a'
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [draft, setDraft] = useState('')
@@ -332,9 +345,23 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
     setEditing(null)
     editingRef.current = false
     setReplyTo({ text: m.text, byYou: m.from === 'you' })
-    inputRef.current?.focus({ preventScroll: true }) // inside the touch gesture so mobile opens the keyboard
-    window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60) // again after the bar re-renders
-    window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 220) // last retry if the keyboard was still closing
+    openKeyboard(true)
+    window.setTimeout(() => openKeyboard(false), 60) // again after the bar re-renders
+    window.setTimeout(() => openKeyboard(false), 220) // last retry if the keyboard was still closing
+  }
+
+  // Focus the box and ask the phone to show its keyboard. If the box already has focus but the keyboard is hidden, blur first so focus() really re-opens it.
+  function openKeyboard(first: boolean) {
+    const el = inputRef.current
+    if (!el || el.disabled) return
+    if (document.activeElement === el) {
+      if (!first) return // already focused on a retry: leave the keyboard alone
+      el.blur()
+    }
+    el.focus({ preventScroll: true })
+    try {
+      ;(navigator as Navigator & { virtualKeyboard?: { show?: () => void } }).virtualKeyboard?.show?.()
+    } catch {}
   }
 
   function startEdit(m: Msg) {
