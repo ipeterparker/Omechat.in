@@ -37,6 +37,18 @@ export function ChatRoom({ initialMode }: { initialMode: Mode }) {
     if (wide) setWasWide(true)
   }, [wide])
   const isDesktop = wide || wasWide
+  // Pull down from the top = browser refresh. Not on the chat and video pages: a refresh would end the chat.
+  useEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+    const before = [html.style.overscrollBehaviorY, body.style.overscrollBehaviorY]
+    html.style.overscrollBehaviorY = 'none'
+    body.style.overscrollBehaviorY = 'none'
+    return () => {
+      html.style.overscrollBehaviorY = before[0]
+      body.style.overscrollBehaviorY = before[1]
+    }
+  }, [])
   const picked = THEMES.find((t) => t.id === themeId) ?? THEMES[1]
   // On desktop only White and Black are available; a picture theme saved on another screen shows as Black.
   const theme = isDesktop && picked.kind === 'photo' ? (THEMES.find((t) => t.kind === 'black') ?? picked) : picked

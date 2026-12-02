@@ -332,7 +332,9 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
     setEditing(null)
     editingRef.current = false
     setReplyTo({ text: m.text, byYou: m.from === 'you' })
-    inputRef.current?.focus()
+    inputRef.current?.focus({ preventScroll: true }) // inside the touch gesture so mobile opens the keyboard
+    window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60) // again after the bar re-renders
+    window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 220) // last retry if the keyboard was still closing
   }
 
   function startEdit(m: Msg) {
@@ -545,13 +547,26 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
       </section>
 
       {(replyTo || editing) && (
-        <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[var(--recv,#1e293b)] px-3 py-1.5 text-xs text-[var(--recv-ink,#e2e8f0)]">
-          <div className="min-w-0 flex-1 border-l-2 border-[#f87171] pl-2">
+        <div className="flex shrink-0 items-center gap-3 rounded-xl bg-[var(--recv,#1e293b)] px-3 py-2 text-sm text-[var(--recv-ink,#e2e8f0)]">
+          {/* only a sign that this is a reply (or an edit): it is not a button and does nothing when tapped */}
+          <span aria-hidden="true" className="pointer-events-none flex size-7 shrink-0 select-none items-center justify-center text-[#3b9cf2]">
             {editing ? (
-              <span className="font-semibold">Editing message</span>
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="size-7" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 4.5 2.8 11.2a1.1 1.1 0 0 0 0 1.6L10 19.5v-4.1c5.2 0 8.4 1.3 10.6 4.4.3.4 1 .2.9-.3-.8-6.200-4.600-9.400-11.500-9.700V4.5Z" />
+              </svg>
+            )}
+          </span>
+          <div className="min-w-0 flex-1 border-l-[3px] border-[#3b9cf2] pl-2.5">
+            {editing ? (
+              <span className="block truncate font-semibold text-[#3b9cf2]">Editing message</span>
             ) : (
               <>
-                <span className="font-semibold">Replying to {replyTo?.byYou ? 'yourself' : label}</span>
+                <span className="block truncate font-semibold text-[#3b9cf2]">Reply to {replyTo?.byYou ? 'yourself' : label}</span>
                 <span className="block truncate opacity-80">{replyTo?.text}</span>
               </>
             )}
@@ -560,9 +575,11 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
             type="button"
             aria-label="Cancel"
             onClick={() => (editing ? cancelEdit() : setReplyTo(null))}
-            className="shrink-0 px-1 text-base leading-none opacity-80"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full opacity-80 active:bg-white/10"
           >
-            {'\u2715'}
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </button>
         </div>
       )}
@@ -678,6 +695,7 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
 function MsgBubble({ m, label, cls, onReply, onHold }: { m: Msg; label: string; cls: string; onReply: () => void; onHold: () => void }) {
   const mine = m.from === 'you'
   const [dx, setDx] = useState(0)
+  const dir = mine ? -1 : 1
   const st = useRef<{ x: number; y: number; id: number; swiping: boolean; held: boolean; timer?: number } | null>(null)
 
   const clear = () => {
@@ -699,7 +717,7 @@ function MsgBubble({ m, label, cls, onReply, onHold }: { m: Msg; label: string; 
   const move = (e: RPointerEvent) => {
     const s = st.current
     if (!s || s.held || e.pointerId !== s.id) return
-    const mx = e.clientX - s.x
+    const mx = (e.clientX - s.x) * dir // your own messages swipe left, the stranger's swipe right
     const my = e.clientY - s.y
     if (!s.swiping && (Math.abs(my) > 10 || mx < -10)) {
       clear()
@@ -725,7 +743,7 @@ function MsgBubble({ m, label, cls, onReply, onHold }: { m: Msg; label: string; 
     <div className={cn('relative flex w-full', mine ? 'justify-end' : 'justify-start')}>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 text-lg opacity-70"
+        className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-lg opacity-70', mine ? 'right-1' : 'left-1')}
         style={{ opacity: Math.min(dx / 48, 1) * 0.7 }}
       >
         {'\u21A9'}
@@ -736,7 +754,7 @@ function MsgBubble({ m, label, cls, onReply, onHold }: { m: Msg; label: string; 
         onPointerUp={end}
         onPointerCancel={end}
         onContextMenu={(e) => { e.preventDefault(); onHold() }}
-        style={{ transform: dx ? `translateX(${dx}px)` : undefined, touchAction: 'pan-y', WebkitTouchCallout: 'none' } as CSSProperties}
+        style={{ transform: dx ? `translateX(${dx * dir}px)` : undefined, touchAction: 'pan-y', WebkitTouchCallout: 'none' } as CSSProperties}
         className={cn(
           cls,
           '[@media(pointer:coarse)]:select-none', // only touch screens block selection (long-press opens the menu there)
