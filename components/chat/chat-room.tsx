@@ -1,5 +1,6 @@
 'use client'
 
+import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { ActiveCount } from '@/components/active-count'
 import { ChatBear } from '@/components/chat-bear'
@@ -99,11 +100,11 @@ export function ChatRoom({ initialMode }: { initialMode: Mode }) {
   return (
     <div
       className="group flex h-dvh flex-col gap-3 bg-background p-3 text-foreground lg:gap-4 lg:p-6"
-      style={{ ...themeStyle(theme), visibility: themeReady ? 'visible' : 'hidden' }}
+      style={{ ...themeStyle(theme), ...(theme.kind === 'black' ? ({ '--sent': '#6c5ce7' } as CSSProperties) : {}), visibility: themeReady ? 'visible' : 'hidden' }}
       data-themed={theme.kind !== 'black' ? '' : undefined}
     >
       {!video && (
-        <header className="mx-auto flex w-full max-w-3xl shrink-0 items-center justify-between gap-2 lg:grid lg:max-w-none lg:grid-cols-[1fr_auto_1fr]">
+        <header className={`mx-auto flex w-full max-w-3xl shrink-0 items-center justify-between gap-2 border-b border-[var(--bd,rgba(255,255,255,0.1))] pb-3 max-lg:-mx-3 max-lg:-mt-3 max-lg:w-[calc(100%+1.5rem)] max-lg:max-w-none max-lg:px-3 max-lg:pt-3 ${theme.kind === 'black' ? 'border-[#1f2029] bg-[#0f1016] lg:bg-transparent' : ''} lg:grid lg:max-w-none lg:grid-cols-[1fr_auto_1fr] lg:border-0 lg:pb-0`}>
           <div className="flex items-center">
             <button
               type="button"
