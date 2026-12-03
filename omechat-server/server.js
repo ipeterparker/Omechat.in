@@ -331,6 +331,94 @@ function punish(s, where) {
   console.log('BLOCKED', new Date().toISOString(), where, keys.join(' '))
   s.emit('blocked', { ms: BLOCK_MS })
 }
+
+// ---- Text chat only: spam / selling messages are stopped at once (normal chat like "hi", "m", "f", "hello" is never touched) ----
+// 1) A message that looks like an advert (handle / link / number + price / selling words / video selling) is blocked on the FIRST send and is not delivered.
+// 2) The same advert-like message (insta / handle / link / number / selling words) sent to 4 different strangers within 3 minutes is blocked.
+// Every repeat offence gets a longer block: 3 min -> 15 min -> 60 min (resets after 24 hours without trouble).
+const SPAM_BLOCKS_MS = [3 * 60 * 1000, 15 * 60 * 1000, 60 * 60 * 1000]
+const SPAM_WINDOW_MS = 3 * 60 * 1000 // the same message to 3 different strangers within 3 minutes = block
+const spamSeen = new Map() // person key -> [{ t, room, fp, promo }]
+const offences = new Map() // person key -> { n, t }
+setInterval(() => {
+  const now = Date.now()
+  for (const [k, list] of spamSeen) {
+    const keep = list.filter((x) => now - x.t < SPAM_WINDOW_MS)
+    if (keep.length) spamSeen.set(k, keep)
+    else spamSeen.delete(k)
+  }
+  for (const [k, v] of offences) if (now - v.t > 24 * 60 * 60 * 1000) offences.delete(k)
+}, 60 * 1000).unref()
+
+// look-alike digits / symbols -> letters, so "ch!ld", "v1deos", "s3ll" are read as words
+function deleet(t) {
+  return t.replace(/[0]/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't')
+}
+
+// Returns { score, hard } for a message. hard = it also contains selling / promotion / video words (not only a contact).
+function promoSignals(text) {
+  const raw = normalizeText(String(text).slice(0, MAX_CHECK))
+  const d = deleet(raw)
+  const compact = d.replace(/[^a-z0-9]+/g, '')
+  let score = 0
+  let hard = false
+  let promo = 0 // contact-type signals
+  if (/(?<![a-z0-9])@[a-z0-9_.]{4,}/.test(raw)) { score += 2; promo++ } // @handle
+  if (/(https?:\/\/|www\.|t\.me|wa\.me|bit\.ly|\b[a-z0-9-]{3,}\.(com|in|me|xyz|link|ly|co|net|org|io|top|click)\b)/.test(raw)) { score += 2; promo++ } // link
+  if (/(?<!\d)(?:\+?91[\s-]?)?[6-9](?:[\s.-]?\d){9}(?!\d)/.test(raw)) { score += 2; promo++ } // phone number
+  if (/(\d+\s*(rs|rupees?|inr|rupay|usd|dollars?)\b|(?:₹|rs\.?|\$)\s*\d+)/.test(raw)) { score += 1; hard = true } // price: 50rs, ₹100
+  if (/(dm\s*me|dm\s*now|dm\s*to|inbox\s*me|pm\s*me|ping\s*me|add\s*me\s*on|contact\s*me\s*on)/.test(d)) { score += 1; promo++ }
+  if (/(join\s*(my|our)\s*(channel|group|page|community)|check\s*my\s*(bio|profile|channel)|link\s*in\s*bio)/.test(d)) { score += 1; promo++; hard = true } // channel promotion
+  if (/(wanna\s*buy|want\s*to\s*buy|selling|for\s*sale|\bsell\b|buy\s*now|available\s*now|discount|cheap\s*price|trusted\s*seller|proof\s*available|payment\s*first)/.test(d) || /(wannabuy|forsale|buynow|trustedseller|dmtobuy)/.test(compact)) { score += 1; hard = true }
+  if (/\d{3,}\s*\+?\s*(videos?|vids?|pics?|photos?|clips?|files?|mb|gb)/.test(raw) || /(videos?|vids?|pics?|clips?)\s*(in|for|only|at)\s*(just\s*)?\d/.test(d)) { score += 1; hard = true } // 1200+ videos
+  // selling of illegal child content: always the strongest signal (letters may be swapped: cxp, ch!ld, kid, minor ...)
+  if (/(\bc[x*._ -]?p\b|child|chld|minor|underage|kids?\b|schoolgirl|school\s*girl|young\s*girls?)/.test(d) && /(video|vid|pic|clip|sell|buy|dm|price|available|collection|\d\s*rs|rupees?|telg|tg\b)/.test(d)) { score += 3; hard = true }
+  return { score, hard, promo }
+}
+
+// Same message, different wording of handle/number: strip them so a copy-paste spammer is still recognised
+function spamFingerprint(text) {
+  const raw = normalizeText(String(text).slice(0, MAX_CHECK))
+  return deleet(raw).replace(/@[a-z0-9_.]+/g, '').replace(/\d+/g, '').replace(/[^a-z]+/g, '')
+}
+
+// true = this message is spam: do NOT deliver it, block the sender.
+function isSpam(s, text) {
+  if (s.data.mode === 'video') return false
+  const sig = promoSignals(text)
+  if (sig.score >= 3 && sig.hard) return true // advert: blocked on the first send
+  const fp = spamFingerprint(text)
+  if (fp.length < 12) return false // "hi", "m", "f", "hello", short normal lines: never counted
+  const key = banKeys(s)[0]
+  const now = Date.now()
+  const room = s.data.room ? s.data.room.id : 'none'
+  const list = (spamSeen.get(key) || []).filter((x) => now - x.t < SPAM_WINDOW_MS)
+  list.push({ t: now, room, fp })
+  if (list.length > 30) list.shift() // never keep more than 30 notes per person
+  if (spamSeen.size > 5000) spamSeen.delete(spamSeen.keys().next().value) // memory stays small on the free plan
+  spamSeen.set(key, list)
+  const same = list.filter((x) => x.fp === fp)
+  const rooms = new Set(same.map((x) => x.room)).size
+  // The same message to 4 different strangers within 3 minutes = block.
+  // Only messages with an insta / @handle / link / phone number / selling words count. Normal text ("hi", "hello", "m", "f", any sentence) never does.
+  if ((sig.promo > 0 || sig.score > 0) && rooms >= 4) return true
+  return false
+}
+
+function spamPunish(s, where, text) {
+  const key = banKeys(s)[0]
+  const o = offences.get(key) || { n: 0, t: 0 }
+  const ms = SPAM_BLOCKS_MS[Math.min(o.n, SPAM_BLOCKS_MS.length - 1)]
+  if (offences.size > 5000) offences.delete(offences.keys().next().value)
+  offences.set(key, { n: o.n + 1, t: Date.now() })
+  spamSeen.delete(key)
+  const until = Date.now() + ms
+  for (const k of banKeys(s)) bans.set(k, until)
+  removeFromQueue(s)
+  leavePeer(s, 'left')
+  console.log('SPAM BLOCKED', new Date().toISOString(), where, 'offence #' + (o.n + 1), Math.round(ms / 60000) + 'min', banKeys(s).join(' '), 'TEXT:', JSON.stringify(String(text || '').slice(0, 150))) // only the blocked message is logged, never normal chat
+  s.emit('blocked', { ms })
+}
 // True (and tells them) if this person is still inside a block.
 function stillBlocked(s) {
   const left = banLeft(s)
@@ -466,6 +554,7 @@ io.on('connection', (socket) => {
     const text = d.text.slice(0, 500)
     const r = obj(d.reply)
     const replyText = typeof r.text === 'string' ? r.text.slice(0, 120) : undefined
+    if (isSpam(socket, text)) return spamPunish(socket, 'message', text)
     if ((hasBannedWord(text) || hasBannedWord(replyText)) && shouldBlock(socket)) return punish(socket, 'message')
     const out = { text }
     if (typeof d.mid === 'string') out.mid = d.mid.slice(0, 24)
@@ -478,6 +567,7 @@ io.on('connection', (socket) => {
     if (!allow(socket, 'edit', 20, 10000)) return
     if (stillBlocked(socket)) return
     const text = d.text.slice(0, 500)
+    if (isSpam(socket, text)) return spamPunish(socket, 'edit', text)
     if (hasBannedWord(text) && shouldBlock(socket)) return punish(socket, 'edit')
     relay(socket, 'edit', { mid: d.mid.slice(0, 24), text })
   })
