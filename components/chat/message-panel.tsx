@@ -443,7 +443,6 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
   const chip = 'w-fit self-start ml-0.5 rounded-full bg-[var(--recv,#1e293b)] px-3.5 py-1.5 text-sm text-[var(--recv-ink,#e2e8f0)]'
   const bubble = 'max-w-[82%] break-words rounded-2xl px-3.5 py-2 text-[14.45px] leading-snug lg:max-w-[70%] lg:px-4 lg:py-2.5 lg:text-[15.3px]'
   const label = peer?.name ?? 'Stranger'
-  const isBlack = theme?.kind === 'black'
   return (
     <>
       <BlockNotice
@@ -455,7 +454,7 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
       />
       <section aria-label="Messages" className={cn('relative flex min-h-0 flex-1 flex-col lg:rounded-3xl lg:border lg:border-[var(--bd,rgba(255,255,255,0.2))] lg:bg-[var(--tab,rgba(30,35,48,0.9))] lg:p-6', !agreed && 'overflow-y-auto')}>
         {agreed && (phase === 'idle' || phase === 'ended') && (
-          <label className="flex w-fit lg:hidden cursor-pointer items-center gap-2.5 whitespace-nowrap pb-2 pl-1 text-[13px] font-semibold opacity-80">
+          <label className="flex w-fit lg:hidden cursor-pointer items-center gap-2 whitespace-nowrap pb-2 pl-1 text-[11px] font-semibold">
             <span>Same Country</span>
             <button
               type="button"
@@ -463,11 +462,11 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
               aria-checked={sameCountry}
               onClick={() => onSameCountryChange(!sameCountry)}
               className={cn(
-                'relative h-[22px] w-10 shrink-0 rounded-full border border-white/10 transition-colors',
-                sameCountry ? (isBlack ? 'bg-[#6c5ce7]' : 'bg-[#2563eb]') : 'bg-[#232636]',
+                'relative h-4 w-7 shrink-0 rounded-full shadow-[0_0_0_2px_rgba(148,163,184,0.35),0_0_10px_rgba(148,163,184,0.55)] transition-colors',
+                sameCountry ? 'bg-[#2563eb]' : 'bg-slate-500',
               )}
             >
-              <span className={cn('absolute left-[2px] top-[2px] size-4 rounded-full bg-white shadow transition-transform', sameCountry && 'translate-x-[18px]')} />
+              <span className={cn('absolute left-0.5 top-0.5 size-3 rounded-full bg-white shadow transition-transform', sameCountry && 'translate-x-3')} />
               <span className="sr-only">Match with same country only</span>
             </button>
           </label>
@@ -635,12 +634,12 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
         </div>
       )}
 
-      <form onSubmit={send} className={cn('flex shrink-0 items-center gap-2.5 border-t border-[var(--bd,rgba(255,255,255,0.1))] px-4 pb-3 pt-3 max-lg:-mx-3 max-lg:-mb-3 lg:gap-2.5 lg:border-0 lg:px-0 lg:pb-0 lg:pt-0', isBlack && 'border-[#1f2029] bg-[#0f1016] lg:bg-transparent')}>
+      <form onSubmit={send} className="flex shrink-0 items-center gap-1.5 lg:gap-2.5">
         <button
           type="button"
           onClick={main.on}
           disabled={!agreed}
-          className={cn('h-[52px] min-w-[76px] shrink-0 rounded-full px-5 text-[15px] font-bold text-white transition-opacity active:opacity-80 disabled:opacity-50 lg:h-14 lg:w-[84px] lg:min-w-0 lg:rounded-2xl lg:px-0 lg:text-base lg:shadow-none', isBlack ? 'bg-gradient-to-b from-[#7a6af5] to-[#5848e5] shadow-[0_6px_18px_rgba(108,92,231,0.45)]' : cn('shadow-[0_6px_18px_rgba(0,0,0,0.35)]', main.cls))}
+          className={cn('h-12 w-[58px] shrink-0 rounded-2xl text-sm font-bold lg:h-14 lg:w-[84px] lg:text-base text-white transition-opacity active:opacity-80 disabled:opacity-50', main.cls)}
         >
           {main.label}
         </button>
@@ -673,16 +672,15 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
           }}
           maxLength={500}
           placeholder="Type a message..."
-          className={cn("h-[52px] min-w-0 flex-1 resize-none overflow-hidden rounded-full border border-transparent bg-card px-5 py-[14px] text-[15.6px] leading-6 lg:h-14 lg:rounded-2xl lg:border-solid lg:px-5 lg:py-3.5 lg:text-[17.6px] lg:leading-7 outline-none backdrop-blur-xl placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-[themed]:border-[var(--bd)] group-data-[themed]:bg-[var(--tab)]", isBlack && "bg-[#171821]")}
+          className="h-12 min-w-0 flex-1 resize-none overflow-hidden rounded-2xl border bg-card px-3.5 py-3 text-[15.6px] leading-6 lg:h-14 lg:px-5 lg:py-3.5 lg:text-[17.6px] lg:leading-7 outline-none backdrop-blur-xl placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring group-data-[themed]:border-[var(--bd)] group-data-[themed]:bg-[var(--tab)]"
         />
         <button
           type="submit"
           onMouseDown={(e) => e.preventDefault()} // tapping Send must not take focus away from the message box
           disabled={!draft.trim() || phase !== 'connected'}
-          className={cn("flex size-[52px] shrink-0 items-center justify-center rounded-full bg-[#2563eb] px-0 text-sm font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.35)] transition-colors disabled:bg-[#475569] disabled:text-white/60 disabled:shadow-none lg:h-14 lg:w-[84px] lg:rounded-2xl lg:text-base lg:shadow-none", isBlack && "bg-gradient-to-b from-[#7a6af5] to-[#5848e5] shadow-[0_6px_18px_rgba(108,92,231,0.45)] disabled:bg-none disabled:bg-[#2a2b38]")}
+          className="h-12 w-[58px] shrink-0 rounded-2xl bg-[#2563eb] px-0 text-sm font-bold lg:h-14 lg:w-[84px] lg:text-base text-white transition-colors disabled:bg-[#475569] disabled:text-white/60"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 lg:hidden" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9l.1 6.5Z" /></svg>
-          <span className="sr-only lg:not-sr-only">Send</span>
+          Send
         </button>
       </form>
 
