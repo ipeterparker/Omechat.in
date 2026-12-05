@@ -8,6 +8,7 @@ import { Safety, SiteFooter } from '@/components/safety'
 import { SeoSection } from '@/components/seo-section'
 import { OmegleAlternative } from '@/components/omegle-alternative'
 import { RealOnline } from '@/components/real-online'
+import { JsonLd } from '@/components/json-ld'
 import { HOME_DESCRIPTION, HOME_TITLE, KEYWORDS, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -20,6 +21,22 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: HOME_TITLE, description: HOME_DESCRIPTION },
   robots: { index: true, follow: true },
 }
+
+const HOME_LD = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL, inLanguage: 'en' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon-512.png`, email: 'support@omechat.in' },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_NAME,
+    url: SITE_URL,
+    applicationCategory: 'SocialNetworkingApplication',
+    operatingSystem: 'Any (web browser)',
+    description: HOME_DESCRIPTION,
+    inLanguage: 'en',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+]
 
 export default function Page() {
   return (
@@ -42,6 +59,7 @@ export default function Page() {
         <RealOnline />
       </main>
       <SiteFooter />
+      <JsonLd data={HOME_LD} />
     </>
   )
 }

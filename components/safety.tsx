@@ -33,10 +33,11 @@ export function SiteFooter() {
         <span>{'\u00A9 2026 Omechat'}</span>
       </div>
       <nav aria-label="Footer" className="mx-auto mt-4 flex max-w-5xl flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground lg:max-w-7xl 2xl:max-w-[88rem]">
-        {[['About', '/about'], ['Contact', '/contact'], ['Guides', '/guides'], ['FAQ', '/faq'], ['Safety', '/safety'], ['Guidelines', '/guidelines'], ['Privacy', '/privacy'], ['Terms', '/terms']].map(([label, href]) => (
+        {[['About', '/about'], ['Contact', '/contact'], ['Guides', '/guides'], ['Blog', '/blog'], ['Omegle', '/omegle'], ['FAQ', '/faq'], ['Safety', '/safety'], ['Guidelines', '/guidelines'], ['Privacy', '/privacy'], ['Terms', '/terms']].map(([label, href]) => (
           <Link key={href} prefetch={false} href={href} className="underline-offset-2 hover:underline">{label}</Link>
         ))}
       </nav>
+      <p className="mx-auto mt-4 max-w-5xl text-xs text-muted-foreground lg:max-w-7xl 2xl:max-w-[88rem]">Omechat is an independent service and is not affiliated with or endorsed by Omegle.</p>
     </footer>
   )
 }

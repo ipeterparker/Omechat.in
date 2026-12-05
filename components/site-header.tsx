@@ -15,6 +15,7 @@ const NAV = [
   { href: '/chat?mode=text', label: 'Text Chat' },
   { href: '/safety', label: 'Safety' },
   { href: '/guidelines', label: 'Guidelines' },
+  { href: '/blog', label: 'Blog' },
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
 ]

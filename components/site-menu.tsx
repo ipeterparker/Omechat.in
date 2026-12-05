@@ -73,6 +73,7 @@ export function SiteMenu({ open, onOpenChange }: Props) {
     { href: '/faq', label: 'FAQ', icon: '\u2753' },
     { href: '/about', label: 'About Us', icon: '\u2139\u{FE0F}' },
     { href: '/omegle-alternative', label: 'Omegle Alternative', icon: '\u{1F50D}' },
+    { href: '/blog', label: 'Blog', icon: '\u{1F4DD}' },
     { href: '/privacy', label: 'Privacy', icon: '\u{1F6E1}\u{FE0F}' },
     { href: '/terms', label: 'Terms', icon: '\u{1F4C4}' },
     ...(contact

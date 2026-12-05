@@ -1,0 +1,19 @@
+# Omechat
+
+> Omechat (https://omechat.in) is a free random video chat and text chat website. You are paired with a stranger in seconds, text chat needs no sign-up, and a Skip button moves you to someone new. It is an independent service, not affiliated with Omegle (which closed on 8 November 2023).
+
+## Main pages
+- [Home](https://omechat.in/): start text or video chat
+- [Omegle alternative](https://omechat.in/omegle-alternative): how Omechat compares
+- [Safety tips](https://omechat.in/safety)
+- [Guidelines](https://omechat.in/guidelines)
+- [FAQ](https://omechat.in/faq)
+- [Omegle and Omechat](https://omechat.in/omegle)
+- [Blog](https://omechat.in/blog)
+- [What happened to Omegle](https://omechat.in/blog/what-happened-to-omegle)
+
+## Facts
+- Minimum age: 18+
+- Price: free
+- Works in a phone or desktop browser, no app needed
+- Contact: support@omechat.in
