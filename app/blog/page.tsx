@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/json-ld'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/safety'
 import { POSTS } from '@/lib/blog'
-import { SITE_NAME, SITE_URL } from '@/lib/seo'
+import { PAGES, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 const TITLE = 'Omechat Blog: Random Chat Tips, Safety and Omegle Alternatives'
 const DESC = 'Guides and answers about random video and text chat: what happened to Omegle, how matching works, conversation starters, safety and spam.'
@@ -43,6 +43,18 @@ export default function BlogIndex() {
             </li>
           ))}
         </ul>
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold">Browse by topic</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Quick pages for the things people look for most.</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {PAGES.map((p) => (
+              <li key={p.slug}>
+                <Link prefetch={false} href={`/${p.slug}`} className="inline-block rounded-full border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground">{p.h1}</Link>
+              </li>
+            ))}
+            <li><Link prefetch={false} href="/omegle" className="inline-block rounded-full border px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground">Omegle and Omechat</Link></li>
+          </ul>
+        </section>
         <JsonLd data={ld} />
       </main>
       <SiteFooter />
