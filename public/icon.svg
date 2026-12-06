@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="760" viewBox="0 0 760 760">
-<defs><clipPath id="c"><circle cx="380" cy="380" r="380"/></clipPath></defs>
-<g clip-path="url(#c)">
-<circle cx="380" cy="380" r="380" fill="rgb(17.64679%, 10.588074%, 30.587769%)"/>
+<g>
+<rect width="760" height="760" fill="rgb(17.64679%, 10.588074%, 30.587769%)"/>
 <g transform="translate(380 380) scale(0.91) translate(-380 -380)">
 <rect x="-76" y="-76" width="912" height="912" fill="rgb(17.64679%, 10.588074%, 30.587769%)" fill-opacity="1"/>
 <path fill-rule="evenodd" fill="rgb(29.019165%, 18.431091%, 50.195312%)" fill-opacity="1" d="M 702.558594 380 C 702.558594 201.855469 558.144531 57.441406 380 57.441406 C 201.855469 57.441406 57.441406 201.855469 57.441406 380 C 57.441406 558.144531 201.855469 702.558594 380 702.558594 C 558.144531 702.558594 702.558594 558.144531 702.558594 380 "/>
