@@ -196,6 +196,9 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
       if (on) peerTypingTimer.current = window.setTimeout(() => setTyping(false), 6000)
     }
     const onLeft = (d: { reason: 'left' | 'disconnected' }) => {
+      // A late "left" from a chat we have already left (we pressed Skip / Start): ignore it. Acting on it would show the start screen while the
+      // server is still searching for us, and the next stranger we get matched with would be dropped at once ("Stranger left" right after the match).
+      if (phaseRef.current !== 'connected') return
       endChat(d.reason)
     }
     // Stranger closed the site / tab or lost internet: small chip. If they come back it turns into "reconnected".

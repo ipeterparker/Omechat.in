@@ -285,9 +285,13 @@ function destroyRoom(room, reason, except) {
   }
 }
 
-function leavePeer(s, reason) {
+function leavePeer(s, reason, why) {
   const room = s.data.room
-  if (room) destroyRoom(room, reason, s.data.member)
+  if (room) {
+    // Render logs: a chat that ended less than 3 seconds after the match, and who ended it (skip / stop / join). Helps to find "Stranger left right after the match".
+    if (reason === 'left' && room.at && Date.now() - room.at < 3000) console.log('QUICK LEAVE', why || '?', Date.now() - room.at, 'ms')
+    destroyRoom(room, reason, s.data.member)
+  }
 }
 
 // ---- Text chat only: a banned word is blocked only when it is sent to many different strangers in a short time ----
@@ -363,7 +367,7 @@ function tryMatch(s) {
   if (idx < 0) return
   const other = queue.splice(idx, 1)[0]
   removeFromQueue(s)
-  const room = { id: rid(), members: [] }
+  const room = { id: rid(), members: [], at: Date.now() }
   const join = (sock, initiator) => {
     const m = { sock, token: rid(), fid: rid(), initiator, away: false, timer: null, room, pending: [] }
     room.members.push(m)
@@ -397,7 +401,7 @@ io.on('connection', (socket) => {
       socket.emit('slow-down')
       return
     }
-    leavePeer(socket, 'left')
+    leavePeer(socket, 'left', 'join')
     removeFromQueue(socket)
     if (stillBlocked(socket)) return
     socket.data.mode = d.mode === 'video' ? 'video' : 'text'
@@ -410,11 +414,11 @@ io.on('connection', (socket) => {
 
   socket.on('skip', () => {
     if (!allow(socket, 'skip', 10, 10000)) return
-    leavePeer(socket, 'left')
+    leavePeer(socket, 'left', 'skip')
   })
   socket.on('stop', () => {
     removeFromQueue(socket)
-    leavePeer(socket, 'left')
+    leavePeer(socket, 'left', 'stop')
   })
 
   // A user whose connection dropped comes back with the token they got when matched.

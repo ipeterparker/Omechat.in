@@ -376,7 +376,12 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
     socket.on('signal', onSignal)
     socket.on('message', onMessage)
     socket.on('typing', onTyping)
-    socket.on('peer-left', onLeft)
+    // a late "left" from a chat we already left must be ignored (same reason as in the text chat)
+    const onPeerLeft = (d?: { reason?: string }) => {
+      if (phaseRef.current !== 'connected') return
+      onLeft(d)
+    }
+    socket.on('peer-left', onPeerLeft)
     socket.on('peer-away', onAway)
     socket.on('peer-back', onBack)
     socket.on('disconnect', onDisconnect)
@@ -392,7 +397,7 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
       socket.off('signal', onSignal)
       socket.off('message', onMessage)
       socket.off('typing', onTyping)
-      socket.off('peer-left', onLeft)
+      socket.off('peer-left', onPeerLeft)
       socket.off('peer-away', onAway)
       socket.off('peer-back', onBack)
       socket.off('disconnect', onDisconnect)
