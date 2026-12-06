@@ -69,12 +69,13 @@ type FrameProps = {
   height: number // banner height, or the starting height of an auto-height frame
   auto?: boolean // native ad: the frame grows to the height the ad reports
   lazy?: boolean
+  sandboxed?: boolean // run this ad in a sandbox: it cannot open tabs or redirect the page by itself, only after a real tap
 }
 
-function AdFrame({ build, width, height, auto = false, lazy = true }: FrameProps) {
+function AdFrame({ build, width, height, auto = false, lazy = true, sandboxed = false }: FrameProps) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [id] = useState(() => Math.random().toString(36).slice(2, 12))
-  const mode: 'sandbox' | 'open' = SANDBOX_ADS ? 'sandbox' : 'open'
+  const mode: 'sandbox' | 'open' = SANDBOX_ADS || sandboxed ? 'sandbox' : 'open'
   const [loaded, setLoaded] = useState(false)
   const [h, setH] = useState(height)
   const [dead, setDead] = useState(false)
@@ -169,7 +170,7 @@ export function ChatIdleAd() {
   return (
     <div className="flex flex-col items-center">
       <Label />
-      <AdFrame build={(id) => bannerDoc(B300, id)} width={B300.width} height={B300.height} />
+      <AdFrame build={(id) => bannerDoc(B300, id)} width={B300.width} height={B300.height} sandboxed />
     </div>
   )
 }
