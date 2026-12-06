@@ -76,6 +76,7 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
   // Reconnect: small chip with a 29s timer when the stranger drops, "reconnected" when they return
   const [status, setStatus] = useState<null | { kind: 'away' } | { kind: 'back' } | { kind: 'offline' }>(null)
   const resumeRef = useRef<{ id: string; token: string } | null>(null)
+  const matchedAt = useRef(0)
   const initiatorRef = useRef(false)
   const awayTick = useRef<number | undefined>(undefined)
   const phaseRef = useRef<Phase>('idle')
@@ -118,9 +119,6 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
     camRef.current = cam
   }, [same, me, country, mic, cam])
 
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms))
-  }
   const flash = useCallback((t: string, ms = 1600) => {
     setToast(t)
     window.clearTimeout(toastTimer.current)
@@ -245,6 +243,7 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
         return
       }
       resumeRef.current = d.room ?? null
+      matchedAt.current = Date.now()
       initiatorRef.current = d.initiator
       clearAway()
       setStatus(null)
@@ -280,11 +279,14 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
         }
       } catch {}
     }
-    const onMessage = (d: { text: string }) => {
+    const onMessage = (d: { text: string; roomId?: string }) => {
+      // a message already on its way when we skipped belongs to the OLD chat: never show it in the new one
+      if (!resumeRef.current || (d.roomId && d.roomId !== resumeRef.current.id)) return
       setTyping(false)
       setMsgs((p) => [...p, { id: Date.now() + Math.random(), from: 'peer', text: d.text }])
     }
     const onTyping = (on: boolean) => {
+      if (!resumeRef.current) return
       setTyping(on)
       // if the "stopped typing" signal is ever lost, never leave the dots on screen
       window.clearTimeout(peerTypingTimer.current)
@@ -442,7 +444,9 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
     startRef.current = start
   }, [start])
 
-  function next() {
+  function next(force = false) {
+    // taps in the first moment of a new chat are accidental (double tap on Next): ignoring them stops the new stranger from seeing "Stranger left" right away
+    if (!force && Date.now() - matchedAt.current < 1500 && phaseRef.current === 'connected') return
     if (socket && !socket.connected) {
       flash('You are offline. Reconnecting...')
       return
@@ -542,7 +546,7 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
     socket?.emit('report', { reason })
     setSheet(null)
     flash('Report sent')
-    next()
+    next(true)
   }
 
   const railBtn = (on: boolean, off = false) =>
@@ -628,7 +632,7 @@ export function VideoRoom({ identity, me, country }: { identity: Identity; me: P
       {/* middle button */}
       <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-center lg:pointer-events-auto lg:static lg:col-span-2 lg:row-start-2 lg:translate-y-0 lg:py-0.5">
         {phase === 'connected' ? (
-          <button type="button" onClick={next} className="pointer-events-auto flex size-[68px] items-center justify-center rounded-full bg-[#f97316] shadow-[0_4px_18px_rgba(249,115,22,0.5)] lg:h-12 lg:w-auto lg:gap-2 lg:px-8">
+          <button type="button" onClick={() => next()} className="pointer-events-auto flex size-[68px] items-center justify-center rounded-full bg-[#f97316] shadow-[0_4px_18px_rgba(249,115,22,0.5)] lg:h-12 lg:w-auto lg:gap-2 lg:px-8">
             <ChevronsRight className="size-8 lg:size-6" aria-hidden="true" />
             <span className="sr-only lg:not-sr-only lg:text-lg lg:font-extrabold">Next</span>
           </button>

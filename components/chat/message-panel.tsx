@@ -55,6 +55,7 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
   // Reconnect: a small status chip (stranger disconnected / reconnected / you are offline)
   const [status, setStatus] = useState<null | { kind: 'away' } | { kind: 'back' } | { kind: 'offline' }>(null)
   const resumeRef = useRef<{ id: string; token: string } | null>(null)
+  const matchedAt = useRef(0)
   const awayTick = useRef<number | undefined>(undefined)
   const phaseRef = useRef<Phase>('idle')
   const [confirmExit, setConfirmExit] = useState(false)
@@ -176,20 +177,25 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
         return
       }
       resumeRef.current = d.room ?? null
+      matchedAt.current = Date.now()
       clearAway()
       setStatus(null)
       setPeer(d.peer)
       setPhase('connected')
     }
-    const onMessage = (d: { text: string; mid?: string; reply?: { text: string; mine: boolean } }) => {
+    const onMessage = (d: { text: string; mid?: string; roomId?: string; reply?: { text: string; mine: boolean } }) => {
+      // a message that was already on its way when we skipped / left belongs to the OLD chat: never show it in the new one
+      if (!resumeRef.current || (d.roomId && d.roomId !== resumeRef.current.id)) return
       setTyping(false)
       add('stranger', d.text, { mid: d.mid, reply: d.reply ? { text: d.reply.text, byYou: !d.reply.mine } : undefined })
     }
     // The stranger edited one of THEIR OWN messages (never one of ours)
-    const onEdit = (d: { mid: string; text: string }) => {
+    const onEdit = (d: { mid: string; text: string; roomId?: string }) => {
+      if (!resumeRef.current || (d.roomId && d.roomId !== resumeRef.current.id)) return
       setMsgs((p) => p.map((x) => (x.from === 'stranger' && x.mid && x.mid === d.mid ? { ...x, text: d.text, edited: true } : x)))
     }
     const onTyping = (on: boolean) => {
+      if (!resumeRef.current) return
       setTyping(on)
       // if the "stopped typing" signal is ever lost, never leave the dots on screen
       window.clearTimeout(peerTypingTimer.current)
@@ -418,6 +424,8 @@ export function MessagePanel({ me, country, onSearchingChange, theme, sameCountr
   leaveToIdleRef.current = leaveToIdle
 
   function skipPress() {
+    // taps in the first moment of a new chat are accidental (double tap on Skip): ignoring them stops the new stranger from seeing "Stranger left" right away
+    if (Date.now() - matchedAt.current < 1500) return
     // offline: the server could not be told, the other person would wait for us. Wait until we are back online.
     if (socket && !socket.connected) {
       setConfirmSkip(false)

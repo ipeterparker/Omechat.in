@@ -289,7 +289,7 @@ function leavePeer(s, reason, why) {
   const room = s.data.room
   if (room) {
     // Render logs: a chat that ended less than 3 seconds after the match, and who ended it (skip / stop / join). Helps to find "Stranger left right after the match".
-    if (reason === 'left' && room.at && Date.now() - room.at < 3000) console.log('QUICK LEAVE', why || '?', Date.now() - room.at, 'ms')
+    if (reason === 'left' && room.at && Date.now() - room.at < 3000) console.log('QUICK LEAVE', why || '?', s.data.mode, Date.now() - room.at, 'ms')
     destroyRoom(room, reason, s.data.member)
   }
 }
@@ -344,7 +344,7 @@ function stillBlocked(s) {
 }
 
 // "Same Country" is a preference: if nobody from the same country shows up within this time, the person is matched with anyone.
-const SAME_COUNTRY_WAIT_MS = Number(process.env.SAME_COUNTRY_WAIT_MS) || 15000
+const SAME_COUNTRY_WAIT_MS = Number(process.env.SAME_COUNTRY_WAIT_MS) || 5000
 
 function compatible(a, b) {
   if (a.data.mode !== b.data.mode) return false
@@ -413,7 +413,7 @@ io.on('connection', (socket) => {
   })
 
   socket.on('skip', () => {
-    if (!allow(socket, 'skip', 10, 10000)) return
+    // no rate limit here: if a skip is ignored the other person stays in a chat with someone who already left (the join below is rate limited instead)
     leavePeer(socket, 'left', 'skip')
   })
   socket.on('stop', () => {
@@ -471,7 +471,8 @@ io.on('connection', (socket) => {
     const r = obj(d.reply)
     const replyText = typeof r.text === 'string' ? r.text.slice(0, 120) : undefined
     if ((hasBannedWord(text) || hasBannedWord(replyText)) && shouldBlock(socket)) return punish(socket, 'message')
-    const out = { text }
+    // roomId lets the receiver drop a message that was already on its way when they skipped (it belongs to the old chat)
+    const out = { text, roomId: socket.data.room ? socket.data.room.id : undefined }
     if (typeof d.mid === 'string') out.mid = d.mid.slice(0, 24)
     if (replyText !== undefined) out.reply = { text: replyText, mine: !!r.mine }
     relay(socket, 'message', out)
@@ -483,7 +484,7 @@ io.on('connection', (socket) => {
     if (stillBlocked(socket)) return
     const text = d.text.slice(0, 500)
     if (hasBannedWord(text) && shouldBlock(socket)) return punish(socket, 'edit')
-    relay(socket, 'edit', { mid: d.mid.slice(0, 24), text })
+    relay(socket, 'edit', { mid: d.mid.slice(0, 24), text, roomId: socket.data.room ? socket.data.room.id : undefined })
   })
   socket.on('typing', (on) => {
     if (!allow(socket, 'typing', 20, 5000)) return
