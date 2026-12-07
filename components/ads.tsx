@@ -173,30 +173,3 @@ export function ChatIdleAd() {
     </div>
   )
 }
-
-// Home page only: Adsterra Social Bar (small bar at the bottom). It is added when the home page opens and fully removed
-// when the visitor leaves for another page (e.g. the chat), so it never shows up inside the chat.
-const SOCIAL_BAR_SRC = 'https://bicea.org/14/d034e8eee4bca2b842e12aea331f3073'
-
-export function HomeSocialBar() {
-  useEffect(() => {
-    const added: Node[] = []
-    const watcher = new MutationObserver((list) => {
-      for (const m of list) m.addedNodes.forEach((n) => added.push(n))
-    })
-    watcher.observe(document.body, { childList: true })
-    const s = document.createElement('script')
-    s.async = true
-    s.src = SOCIAL_BAR_SRC
-    s.setAttribute('data-cfasync', 'false')
-    document.body.appendChild(s)
-    return () => {
-      watcher.disconnect()
-      s.remove()
-      added.forEach((n) => {
-        try { (n as ChildNode).remove() } catch {}
-      })
-    }
-  }, [])
-  return null
-}
