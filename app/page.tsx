@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { Hero } from '@/components/hero'
 import { About } from '@/components/about'
-import { HomeBannerSmall, HomeBannerWide, HomeNativeAd } from '@/components/ads'
+import { HomeBannerSmall, HomeBannerWide, HomeNativeAd, HomeSocialBar } from '@/components/ads'
 import { Features } from '@/components/features'
 import { Safety, SiteFooter } from '@/components/safety'
 import { SeoSection } from '@/components/seo-section'
@@ -59,6 +59,7 @@ export default function Page() {
         <RealOnline />
       </main>
       <SiteFooter />
+      <HomeSocialBar />
       <JsonLd data={HOME_LD} />
     </>
   )
