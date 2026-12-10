@@ -125,8 +125,10 @@ const PATTERNS = [
   // short forms: "tg", "t.g", "t.me"
   /(?<![a-z0-9])t[.\-_*]{0,2}g(?![a-z0-9])/g,
   /(?<![a-z0-9])t\s?\.\s?me(?![a-z])/g,
+  // no-vowel spelling with a double m: "te/l*g*mmm", "tlgmm" (two or more m, so "tell gm" = good morning is not caught)
+  /(?<![a-z])t[^a-z0-9]*[e3]?[^a-z0-9]*[l1|!]+[^a-z0-9]*g[^a-z0-9]*m{2,}/g,
 ]
-// Other social media / chat apps: Instagram, Snapchat, WhatsApp, Facebook, Discord, TikTok, YouTube, Twitter, OnlyFans, Skype, Viber, WeChat, Kik.
+// Social apps that are blocked besides Telegram: Instagram, Snapchat, WhatsApp and OnlyFans (Facebook, YouTube etc. are allowed).
 // Same tricks as telegram: symbols between the letters (in,sta  s.n.a.p), missing vowels (snpcht, wtsp), look-alike letters (sn@pchat, 1nsta).
 // W('i?nsta') = letters in order; a letter followed by ? may be left out (vowels).
 const W = (skel) => {
@@ -152,21 +154,17 @@ const SOCIAL_PATTERNS = [
   new RegExp(W('sna?pcha?t'), 'g'), // snapchat, snpcht, sn@pchat, s.n.a.p.c.h.a.t
   new RegExp(ALONE(W('snap')), 'g'), // snap  (not snapshot / snapped)
   new RegExp(W('wh?a?tsa?p'), 'g'), // whatsapp, whtsp, wtsp, whatsap
-  new RegExp(W('fa?ce?bo?o?k'), 'g'), // facebook, fcbk, face book
-  /(?<![a-z0-9])fb(?![a-z0-9])/g, // fb
-  new RegExp(W('di?sco?rd'), 'g'), // discord, dscrd
-  new RegExp(W('ti?kto?k'), 'g'), // tiktok, tktok
-  new RegExp(W('yo?u?tu?b') + 'e*', 'g'), // youtube, ytube, you tube
-  /(?<![a-z0-9])yt(?![a-z0-9])/g, // yt
-  new RegExp(W('twi?te?r'), 'g'), // twitter, twtr
   new RegExp(W('onlyfa?ns'), 'g'), // onlyfans, only fans
-  new RegExp(ALONE(W('skyp') + 'e?'), 'g'), // skype, skyp
-  new RegExp(ALONE(W('vibe?r')), 'g'), // viber (not vibrate)
-  /(?<![a-z])wechat(?![a-z])/g, // wechat (written apart "we chat" is a normal sentence, so it is not caught)
-  /(?<![a-z0-9])kik(?![a-z])/g, // kik
 ]
 // "paid" is only blocked together with service / promotion / ads (so "I paid", "unpaid", "prepaid" are fine).
 // Works with symbols too: p@id s3rvice, p.a.i.d promo, paid s€rvices, "services are paid" ...
+// (separators are limited to 3 characters on purpose: unlimited ones make the regex slow on long junk input)
+// "vc", "vcall", "video call", "vid call", "vdo call", "v!dcall", "v.c", "v i d e o c a l l" ... (letters can be split by symbols / spaces)
+const VC_PATTERNS = [
+  /(?<![a-z0-9])v[^a-z0-9]{0,3}c(?![a-z0-9])/g, // vc, v c, v.c, v/c
+  /(?<![a-z0-9])v[^a-z0-9]{0,3}c[^a-z0-9]{0,3}[a4@][^a-z0-9]{0,3}l{1,3}s?/g, // vcall, v call, v.c.a.l.l
+  new RegExp('(?<![a-z0-9])v[^a-z0-9]{0,3}[i1!|e3]{0,3}[^a-z0-9]{0,3}d[^a-z0-9]{0,3}[i1!|e3]{0,3}[^a-z0-9]{0,3}[o0]?[^a-z0-9]{0,3}c[^a-z0-9]{0,3}[a4@]?[^a-z0-9]{0,3}l{1,3}s?', 'g'), // video call(s), vid call, vdo call, v!dcall, vedio call, vidio call
+]
 const PAID = '(?<![a-z])' + L('p') + L('a') + L('i') + 'd+'
 const PAID_END = PAID + '(?![a-z])'
 const CTX = '(?:' + [
@@ -189,12 +187,32 @@ const DEVANAGARI_TELEGRAM = /ट[ेि]?ल[ीिे]?ग्?र[ाैे]?�
 
 const MAX_CHECK = 600 // messages are cut to 500 characters anyway; never scan more than this
 
+// "vc" / "video call" on its own is normal chat and is NOT blocked. It counts only as part of a spam sentence:
+//   the vc / video call words  +  at least 3 other words  +  one word that has both "t" and "g" with a symbol inside it
+//   (a disguised "te/l*g*", "t.g", "t-l-g" ...). Plain words like "tonight" or "together" have no symbol inside, so they do not count.
+function vcSpam(t) {
+  for (const base of VC_PATTERNS) {
+    const re = new RegExp(base.source, 'g')
+    const m = re.exec(t)
+    if (!m) continue
+    const rest = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).split(/\s+/).filter((w) => /[a-z0-9]/.test(w))
+    if (rest.length < 3) continue
+    const disguised = rest.some((w) => {
+      const core = w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '')
+      return core.includes('t') && core.includes('g') && /[^a-z0-9]/.test(core)
+    })
+    if (disguised) return true
+  }
+  return false
+}
+
 function hasBannedWord(text) {
   if (typeof text !== 'string' || !text) return false
   text = text.slice(0, MAX_CHECK)
   if (DEVANAGARI_TELEGRAM.test(text.replace(/[\s​-‏⁠﻿]/g, ''))) return true
   if (CYRILLIC_TELEGRAM.test(text)) return true
   const t = normalizeText(text)
+  if (vcSpam(t)) return true
   for (const re of PAID_PATTERNS) {
     re.lastIndex = 0
     if (re.test(t)) return true
@@ -296,7 +314,7 @@ function leavePeer(s, reason, why) {
 
 // ---- Text chat only: a banned word is blocked only when it is sent to many different strangers in a short time ----
 // (one now and then is fine and the chat goes on normally; video chat has no word block at all)
-const STRIKE_LIMIT = 7 // this many different strangers ...
+const STRIKE_LIMIT = 5 // this many different strangers ...
 const STRIKE_WINDOW_MS = 5 * 60 * 1000 // ... within this time -> 3 minute block
 const strikes = new Map() // person key -> [{ t, room }]
 setInterval(() => {

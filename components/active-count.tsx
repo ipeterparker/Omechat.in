@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 const MIN = 2000
-const MAX = 10000
+const MAX = 5000
 const STEP = 7000 // the number changes every 7 seconds, at the same moment on every device
 
 // Small deterministic hash: same input -> same 0..1 value on every phone and laptop.
@@ -20,9 +20,9 @@ function hash(n: number) {
 function getActiveCount(now: number) {
   const t = Math.floor(now / STEP) * STEP
   const hour = (t / 3600000 + 5.5) % 24
-  const base = 5800 + 2700 * Math.cos((2 * Math.PI * (hour - 21)) / 24)
+  const base = 3000 + 1000 * Math.cos((2 * Math.PI * (hour - 21)) / 24) // ~2000-3000 in the day, ~3000-4000 at night (peak 9 pm)
   const wave =
-    500 * Math.sin(t / 93000) + 300 * Math.sin(t / 41000 + 1) + 100 * Math.sin(t / 17000 + 2)
+    250 * Math.sin(t / 93000) + 150 * Math.sin(t / 41000 + 1) + 60 * Math.sin(t / 17000 + 2)
   const jitter = (hash(t / STEP) - 0.5) * 16
   return Math.round(Math.min(MAX, Math.max(MIN, base + wave + jitter)))
 }
