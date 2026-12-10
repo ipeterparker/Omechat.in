@@ -303,11 +303,10 @@ function destroyRoom(room, reason, except) {
   }
 }
 
-function leavePeer(s, reason, why) {
+function leavePeer(s, reason) {
   const room = s.data.room
   if (room) {
     // Render logs: a chat that ended less than 3 seconds after the match, and who ended it (skip / stop / join). Helps to find "Stranger left right after the match".
-    if (reason === 'left' && room.at && Date.now() - room.at < 3000) console.log('QUICK LEAVE', why || '?', s.data.mode, Date.now() - room.at, 'ms')
     destroyRoom(room, reason, s.data.member)
   }
 }
@@ -344,13 +343,13 @@ function shouldBlock(s) {
 }
 
 // Banned word used: end their chat, take them out of the queue and block them for 3 minutes (every time it happens again, a fresh 3 minutes).
-function punish(s, where) {
+function punish(s, where, text) {
   const until = Date.now() + BLOCK_MS
   const keys = banKeys(s)
   for (const k of keys) bans.set(k, until)
   removeFromQueue(s)
   leavePeer(s, 'left')
-  console.log('BLOCKED', new Date().toISOString(), where, keys.join(' '))
+  console.log('BLOCKED', new Date().toISOString(), where, keys.join(' '), 'MESSAGE:', JSON.stringify(String(text || '').slice(0, 200)))
   s.emit('blocked', { ms: BLOCK_MS })
 }
 // True (and tells them) if this person is still inside a block.
@@ -385,7 +384,7 @@ function tryMatch(s) {
   if (idx < 0) return
   const other = queue.splice(idx, 1)[0]
   removeFromQueue(s)
-  const room = { id: rid(), members: [], at: Date.now() }
+  const room = { id: rid(), members: [] }
   const join = (sock, initiator) => {
     const m = { sock, token: rid(), fid: rid(), initiator, away: false, timer: null, room, pending: [] }
     room.members.push(m)
@@ -419,7 +418,7 @@ io.on('connection', (socket) => {
       socket.emit('slow-down')
       return
     }
-    leavePeer(socket, 'left', 'join')
+    leavePeer(socket, 'left')
     removeFromQueue(socket)
     if (stillBlocked(socket)) return
     socket.data.mode = d.mode === 'video' ? 'video' : 'text'
@@ -432,11 +431,11 @@ io.on('connection', (socket) => {
 
   socket.on('skip', () => {
     // no rate limit here: if a skip is ignored the other person stays in a chat with someone who already left (the join below is rate limited instead)
-    leavePeer(socket, 'left', 'skip')
+    leavePeer(socket, 'left')
   })
   socket.on('stop', () => {
     removeFromQueue(socket)
-    leavePeer(socket, 'left', 'stop')
+    leavePeer(socket, 'left')
   })
 
   // A user whose connection dropped comes back with the token they got when matched.
@@ -488,7 +487,7 @@ io.on('connection', (socket) => {
     const text = d.text.slice(0, 500)
     const r = obj(d.reply)
     const replyText = typeof r.text === 'string' ? r.text.slice(0, 120) : undefined
-    if ((hasBannedWord(text) || hasBannedWord(replyText)) && shouldBlock(socket)) return punish(socket, 'message')
+    if ((hasBannedWord(text) || hasBannedWord(replyText)) && shouldBlock(socket)) return punish(socket, 'message', text)
     // roomId lets the receiver drop a message that was already on its way when they skipped (it belongs to the old chat)
     const out = { text, roomId: socket.data.room ? socket.data.room.id : undefined }
     if (typeof d.mid === 'string') out.mid = d.mid.slice(0, 24)
@@ -501,7 +500,7 @@ io.on('connection', (socket) => {
     if (!allow(socket, 'edit', 20, 10000)) return
     if (stillBlocked(socket)) return
     const text = d.text.slice(0, 500)
-    if (hasBannedWord(text) && shouldBlock(socket)) return punish(socket, 'edit')
+    if (hasBannedWord(text) && shouldBlock(socket)) return punish(socket, 'edit', text)
     relay(socket, 'edit', { mid: d.mid.slice(0, 24), text, roomId: socket.data.room ? socket.data.room.id : undefined })
   })
   socket.on('typing', (on) => {
