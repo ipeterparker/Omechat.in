@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { JsonLd } from '@/components/json-ld'
+import { POSTS } from '@/lib/blog'
 import { HOME_DESCRIPTION, HOME_FAQ, PAGES, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 // Extra text for search engines and visitors, placed at the bottom of the home page.
@@ -35,6 +36,16 @@ export function SeoSection() {
             </Link>
           </li>
         ))}
+      </ul>
+
+      <h3 className="mt-8 text-lg font-semibold">Guides and articles</h3>
+      <ul className="mt-3 space-y-2">
+        {POSTS.slice(0, 6).map((post) => (
+          <li key={post.slug}>
+            <Link prefetch={false} href={`/blog/${post.slug}`} className="font-semibold text-primary underline-offset-2 hover:underline">{post.title}</Link>
+          </li>
+        ))}
+        <li><Link prefetch={false} href="/blog" className="text-sm text-muted-foreground underline">See all articles</Link></li>
       </ul>
 
       <h3 className="mt-8 text-lg font-semibold">Frequently asked questions</h3>

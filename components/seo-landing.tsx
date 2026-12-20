@@ -77,6 +77,13 @@ export function SeoLanding({ page }: { page: SeoPage }) {
         </>
       )}
 
+      {page.sections?.map((sec) => (
+        <section key={sec.h}>
+          <h2 className="mt-10 text-xl font-bold">{sec.h}</h2>
+          <p className="mt-3 text-muted-foreground">{sec.text}</p>
+        </section>
+      ))}
+
       <h2 className="mt-10 text-xl font-bold">Questions and answers</h2>
       <div className="mt-3 divide-y rounded-3xl border bg-card/60">
         {page.faq.map((f) => (

@@ -16,6 +16,7 @@ export type SeoPage = {
   why?: { title: string; text: string }
   table?: { title: string; head: [string, string, string]; rows: [string, string, string][] }
   cta?: string
+  sections?: { h: string; text: string }[] // longer text blocks shown before the questions
 }
 
 export const HOME_TITLE = 'Omegle : Talk to Strangers! | Omechat'
@@ -331,6 +332,156 @@ export const PAGES: SeoPage[] = [
       { q: 'How does Same Country work?', a: 'Omechat checks your country and only matches you with people from the same country when this option is on.' },
       { q: 'Can I chat in Hindi?', a: 'Yes, you can chat in any language you like, including Hindi and Hinglish.' },
       { q: 'Is it free in India?', a: 'Yes, Omechat is free to use.' },
+    ],
+  },
+  {
+    slug: 'omegle-chat',
+    title: 'Omegle Chat: Free Random Chat With Strangers Online | Omechat',
+    description: 'Looking for Omegle chat? Omechat is a free random chat site with text and video, no app, no signup for text chat and a one-tap Skip. Not connected to Omegle. 18+ only.',
+    h1: 'Omegle chat: talk to random strangers online',
+    intro: 'If you search for Omegle chat, you probably want to do one simple thing: open a page, get matched with a random person and start talking. Omechat works exactly like that, in your browser, on your phone or laptop. Omechat is an independent website and is not connected to Omegle in any way.',
+    steps: ['Open Omechat and choose Text Chat or Video Chat.', 'Tap Start. You are matched with a random stranger in a few seconds.', 'Say hello. Tap Skip, then Really, whenever you want a new person.'],
+    points: [
+      { title: 'One tap to start', text: 'No download and no long forms. Text chat works without an account.' },
+      { title: 'You stay in control', text: 'Skip, Report and Block are always on screen, so you can leave any chat at once.' },
+      { title: 'Text or video', text: 'Use text chat when you want privacy and video chat when you want to see a face.' },
+    ],
+    sections: [
+      { h: 'What happened to the old Omegle chat', text: 'Omegle closed in November 2023, and the original site is no longer available. Since then, many people have searched for Omegle chat and found copies or unrelated sites. Omechat is a different, independent service. It does not use the Omegle name, logo or software. It simply offers the same basic idea: a random one-to-one chat with a stranger, with a free text mode and a video mode.' },
+      { h: 'How a random chat works on Omechat', text: 'When you press Start, you join a short waiting line. As soon as another person is waiting in the same mode (text or video), the two of you are matched and the chat opens. Nobody sees your name, number or email. If you turn on Same Country, Omechat first looks for a person from your own country and, if nobody is found within a few seconds, matches you with anyone so you are not left waiting.' },
+      { h: 'Tips for a better random chat', text: 'Start with a friendly hello and one easy question, such as where the other person is from or what music they like. Keep your private details private: no phone number, address, passwords or bank details. If a person asks for money, pushes you to move to another app or makes you uncomfortable, press Skip and Report. Most good chats are short and light, and that is fine.' },
+    ],
+    faq: [
+      { q: 'Is Omegle chat still available?', a: 'The original Omegle site closed in November 2023. Omechat is a separate website where you can have a similar random chat with strangers.' },
+      { q: 'Is Omechat the same as Omegle?', a: 'No. Omechat is independent and has no connection to Omegle or its owner.' },
+      { q: 'Do I need an account for text chat?', a: 'No. Continue anonymously and tap Start. A Google sign-in is optional and is only needed for things like friend requests.' },
+      { q: 'Is it free?', a: 'Yes. Omechat is free to use and shows ads to cover its costs.' },
+      { q: 'Who can use Omechat?', a: 'You must be 18 or older. Read the guidelines before you chat.' },
+    ],
+  },
+  {
+    slug: 'omegle-online',
+    title: 'Omegle Online: Chat With Strangers Online Right Now | Omechat',
+    description: 'Omegle online alternative: chat with random strangers online right now on Omechat. Live matching, text or video, free, no app. Not connected to Omegle. 18+ only.',
+    h1: 'Omegle online: chat with strangers right now',
+    intro: 'Searching for Omegle online usually means one thing: you want to talk to a real person online right now, without signing up or installing anything. Omechat is an online random chat site where people are matched live, in your browser. Omechat is an independent website and is not connected to Omegle in any way.',
+    steps: ['Open omechat.in on any phone, tablet or laptop.', 'Pick Text Chat or Video Chat and tap Start.', 'Chat live with the stranger, and tap Skip when you want someone new.'],
+    points: [
+      { title: 'Live matching', text: 'You are matched with a real person who is online and waiting, not with a bot or a recording.' },
+      { title: 'Works in the browser', text: 'No app, no download and no payment to begin.' },
+      { title: 'Busy most evenings', text: 'More people are online in the evening, so matches are usually quicker then.' },
+    ],
+    sections: [
+      { h: 'What does Omegle online mean now', text: 'Before it closed in 2023, Omegle was one of the best known places to talk to strangers online. Today people who type Omegle online are looking for a replacement: a website that is open, free, simple and live. Omechat is built for that need, but it is its own website with its own rules and its own safety tools.' },
+      { h: 'How live chat with strangers works', text: 'Everything happens in real time. When you tap Start you wait in a short line, and the server pairs you with the next compatible person. In text chat you can see when the other person is typing. In video chat your camera and microphone connect directly between the two of you. When either person taps Skip or closes the tab, the chat ends and the other person is told.' },
+      { h: 'The best time to find people', text: 'There is no fixed schedule, but evenings and weekends are usually busiest. If you wait a long time, switch off Same Country to be matched with people from anywhere, or try the other mode, text or video.' },
+    ],
+    faq: [
+      { q: 'Is Omechat online right now?', a: 'Yes. The site is online all day. How fast you are matched depends on how many people are waiting at that moment.' },
+      { q: 'Do I need to download anything?', a: 'No. Omechat works in the browser on Android, iPhone and laptops.' },
+      { q: 'Why am I waiting so long?', a: 'Try turning off Same Country, or switch between text and video. Evenings are usually busier.' },
+      { q: 'Is it the real Omegle?', a: 'No. Omegle closed in November 2023. Omechat is a different, independent site.' },
+      { q: 'Is it safe?', a: 'Never share private details, use Skip and Report when needed, and read our safety page. You must be 18 or older.' },
+    ],
+  },
+  {
+    slug: 'omegle-talk-to-strangers',
+    title: 'Omegle Talk to Strangers: Free Stranger Chat Online | Omechat',
+    description: 'Omegle talk to strangers alternative. Talk to random strangers for free on Omechat by text or video. No signup for text chat, Skip anytime, 18+ only. Not connected to Omegle.',
+    h1: 'Omegle talk to strangers: a free way to meet someone new',
+    intro: 'Omegle became famous because it let people talk to strangers with no profile and no friends list. If that is what you are looking for, Omechat gives you the same simple experience in a free, modern website: tap Start, talk, and Skip when you are done. Omechat is an independent website and is not connected to Omegle in any way.',
+    steps: ['Open Omechat and choose how you want to talk: text or video.', 'Tap Start and wait a few seconds for a stranger.', 'Talk, ask questions, share a laugh. Skip any time you like.'],
+    points: [
+      { title: 'No profile needed', text: 'You can chat as Anonymous. Nobody needs your real name.' },
+      { title: 'Match by country', text: 'Turn on Same Country to meet people from your own country, such as India.' },
+      { title: 'Built-in safety', text: 'Skip, Report and Block are on every chat screen.' },
+    ],
+    sections: [
+      { h: 'Why people like talking to strangers', text: 'A stranger has no history with you, so you can talk about things that feel awkward with friends: a hobby, a bad day, a language you are learning. Many people use random chat to practise English, to share music and memes, or just to pass ten quiet minutes with someone from another city or country.' },
+      { h: 'How to start a good conversation', text: 'A short, friendly opener works best: hello, how is your day, where are you from. Ask open questions that need more than a yes or a no, like what are you listening to these days. If the other person gives short answers, that is a sign to be kind and move on to a new chat. Never push someone to share photos, a number or another app.' },
+      { h: 'Keeping yourself safe', text: 'Treat a stranger as a stranger. Do not share your phone number, address, school or workplace, passwords, bank details or private photos. Be careful with links. Anyone who asks for money, threatens you or pressures you to leave Omechat for another app is a warning sign. Press Skip, then Report. Chatting is only for people who are 18 or older.' },
+    ],
+    faq: [
+      { q: 'Can I really talk to strangers for free?', a: 'Yes. Text chat and video chat on Omechat are free.' },
+      { q: 'Do strangers see my name?', a: 'No. By default you appear as Anonymous.' },
+      { q: 'Can I choose who I talk to?', a: 'You can choose text or video, and you can prefer people from your own country with Same Country. Everything else is random.' },
+      { q: 'What if someone is rude?', a: 'Tap Skip to leave at once, then Report them. People you report are not matched with you again.' },
+      { q: 'Is this the real Omegle?', a: 'No. Omechat is independent and is not connected to Omegle.' },
+    ],
+  },
+  {
+    slug: 'omegle-alternatives',
+    title: 'Omegle Alternatives: How to Pick a Safe Site Like Omegle (2026) | Omechat',
+    description: 'Omegle alternatives explained: what to look for in a site like Omegle, a simple checklist, and a free option, Omechat. Independent, not connected to Omegle. 18+ only.',
+    h1: 'Omegle alternatives: how to choose a site like Omegle',
+    intro: 'After Omegle closed in 2023, dozens of sites appeared that say they are Omegle alternatives. Some are good, many are slow, full of ads, or unsafe. This page shows what to check before you use any of them. Omechat is one free option, and it is not connected to Omegle.',
+    steps: ['Decide what you want: text chat, video chat, or both.', 'Use the checklist below to compare two or three sites.', 'Test one chat. If it feels unsafe or spammy, leave and try another.'],
+    points: [
+      { title: 'Free to start', text: 'A good site lets you try it before it asks for money or a long signup.' },
+      { title: 'Clear rules', text: 'Look for guidelines, a Report button and a privacy policy.' },
+      { title: 'Works on your phone', text: 'Most people chat on a phone, so a mobile-friendly site matters.' },
+    ],
+    sections: [
+      { h: 'A simple checklist for any Omegle alternative', text: 'First, can you start without installing an app or paying? Second, does the site show rules, a privacy policy and a way to report people? Third, can you leave a chat in one tap? Fourth, does it load fast on a phone and ask for your camera only in video mode? Fifth, does it tell you that you must be 18 or older? If the answer to most of these is no, choose another site.' },
+      { h: 'Warning signs to avoid', text: 'Be careful with sites that force you to download an unknown app, ask for a card to chat, or fill the page with pop-ups and fake chat buttons. Be careful with chat partners who push you to another app, ask for money, or send links straight away. Real chats rarely start that way.' },
+      { h: 'Where Omechat fits', text: 'Omechat is a browser-based random chat site with text and video modes, a Same Country option, and Skip, Report and Block on every screen. It is free, shows ads to cover its costs, and needs no signup for text chat. It is a fresh site, so it is smaller than some older names, and we are working to improve it. See our Omegle alternative page for more detail.' },
+    ],
+    faq: [
+      { q: 'What is the best Omegle alternative?', a: 'The best one is free, simple, safe on your phone and honest about its rules. Compare a few using the checklist above and pick what suits you.' },
+      { q: 'Are Omegle alternatives safe?', a: 'Safety depends on the site and on you. Do not share private information and use Skip and Report.' },
+      { q: 'Do all Omegle alternatives need signup?', a: 'No. Some, like Omechat text chat, work without signup.' },
+      { q: 'Is Omegle coming back?', a: 'The original Omegle closed in November 2023. Check official announcements rather than copy sites.' },
+      { q: 'Is Omechat connected to Omegle?', a: 'No. It is independent.' },
+    ],
+  },
+  {
+    slug: 'omegle-free',
+    title: 'Omegle Free: Free Random Text and Video Chat | Omechat',
+    description: 'Omegle free alternative: chat with strangers for free on Omechat. Free text chat, free video chat, no app and no payment. Not connected to Omegle. 18+ only.',
+    h1: 'Omegle free: random chat with no payment and no app',
+    intro: 'When people search for Omegle free, they want to chat with strangers without paying, without a subscription and without a long signup. On Omechat, text chat and video chat are free to use. Omechat is an independent website and is not connected to Omegle in any way.',
+    steps: ['Open omechat.in in your browser.', 'Choose Text Chat or Video Chat.', 'Tap Start. There is nothing to buy and nothing to install.'],
+    points: [
+      { title: 'Really free', text: 'No coins, no credits and no paid tier to start a chat.' },
+      { title: 'No account for text', text: 'Continue as Anonymous and start talking.' },
+      { title: 'Supported by ads', text: 'The site shows ads to pay for servers, which is why it can stay free.' },
+    ],
+    sections: [
+      { h: 'What free means here', text: 'Free means you can use the main features without paying: random text chat, random video chat, Skip, Report and Same Country. You do not need a card. The site earns a small amount from advertising, so you will see ads on some pages. We keep them away from the chat itself as far as possible.' },
+      { h: 'Why some sites say free and then ask for money', text: 'Some chat sites advertise free chat and then lock features behind coins or a subscription, or push you towards paid video rooms. If a site asks for a card before you can talk to a real person, leave. Omechat does not ask for payment to chat.' },
+      { h: 'How to get the best from a free chat site', text: 'Use a good internet connection, a charged phone and a quiet place. Allow camera and microphone only for video chat. Be patient: a free site works best when many people are online, usually in the evening. Be kind, since the person on the other side is real.' },
+    ],
+    faq: [
+      { q: 'Is Omechat completely free?', a: 'Yes. Chatting is free. The site shows ads to cover its costs.' },
+      { q: 'Do I need a credit card?', a: 'No.' },
+      { q: 'Is there a free video chat?', a: 'Yes. Video chat is free and works in your browser. Allow camera and microphone when asked.' },
+      { q: 'Why are there ads?', a: 'Ads pay for servers and keep the chat free.' },
+      { q: 'Is it the original Omegle?', a: 'No. Omegle closed in November 2023. Omechat is independent.' },
+    ],
+  },
+  {
+    slug: 'omegle-india',
+    title: 'Omegle India: Random Chat With Indian Strangers (Free) | Omechat',
+    description: 'Omegle India alternative: free random text and video chat with people from India. Turn on Same Country, chat in Hindi or Hinglish. No app, 18+ only. Not connected to Omegle.',
+    h1: 'Omegle India: chat with strangers from India',
+    intro: 'Many people in India look for an Omegle India site: a free place to talk to strangers from their own country, in Hindi, Hinglish or English, on a phone. Omechat has a Same Country option made for this. Omechat is an independent website and is not connected to Omegle in any way.',
+    steps: ['Open omechat.in on your phone and choose Text Chat or Video Chat.', 'Keep Same Country switched on and tap Start.', 'Chat in Hindi, Hinglish or English. Tap Skip if you want someone new.'],
+    points: [
+      { title: 'Same Country', text: 'Turn it on to be matched with people from India first.' },
+      { title: 'Hindi and Hinglish', text: 'Write in any language you like. Nobody forces English.' },
+      { title: 'Light on data', text: 'Text chat uses very little data, so it works on slow connections too.' },
+    ],
+    sections: [
+      { h: 'How Same Country works', text: 'If Same Country is on, Omechat looks for a person from your own country. If nobody from India is waiting for about five seconds, you are matched with someone from anywhere, so you are not stuck on the screen. You can switch it off at any time for a worldwide chat.' },
+      { h: 'Talking to people from other Indian cities', text: 'Random chat is a good way to meet people from other states, practise English, find people who love the same cricket team or music, or just talk about everyday life. Start with a polite hello. Ask where they are from and what they study or do.' },
+      { h: 'Safety tips for users in India', text: 'Do not share your phone number, address, Aadhaar, OTPs, UPI details or bank information with anyone, ever. Never send money, even for a sad story. Do not click unknown links. Be careful if someone asks you to move to another app or to share photos. Press Skip and Report. If someone threatens you, stop talking, take a screenshot and contact the cyber crime helpline at 1930 or cybercrime.gov.in. You must be 18 or older to use Omechat.' },
+    ],
+    faq: [
+      { q: 'Is there an Omegle India website?', a: 'Omegle closed in 2023 and was never an Indian site. Omechat is an independent chat site that works well in India.' },
+      { q: 'Can I chat only with Indians?', a: 'Turn on Same Country to be matched with people from India first.' },
+      { q: 'Can I use Hindi or Hinglish?', a: 'Yes, write in any language.' },
+      { q: 'Does it work on 4G and 5G?', a: 'Yes. Text chat uses very little data. Video chat needs a steady connection.' },
+      { q: 'Is it free in India?', a: 'Yes, text chat and video chat are free.' },
     ],
   },
 ]
